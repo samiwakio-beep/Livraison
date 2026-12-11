@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livraison Moto Express</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: { colors: { navy: 'var(--navy)', brand: { DEFAULT: 'var(--brand)', dark: 'var(--brand-dark)' } } } } };
+</script>
+<style>
+:root { --navy: #0B1F3A; --brand: #FF6A00; --brand-dark: color-mix(in srgb, var(--brand) 85%, black); }
+body { -webkit-tap-highlight-color: transparent; }
+.opt { transition: all .15s; }
+.opt.sel { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, white); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 20%, transparent); }
+.opt.sel .chk { background: var(--brand); border-color: var(--brand); }
+.opt.sel .chk::after { content: ''; display: block; width: 6px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 1px 0 0 5px; }
+input, textarea, select { font-size: 16px; }
+</style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans pb-28">
+<script>
+const DEFAULTS = {
+name: "Livraison Moto Express",
+tagline: "Tamesna · Témara · Rabat",
+hero: "Vos colis livrés vite, à moto.",
+sub: "Calculez votre prix en direct et commandez en 1 minute.",
+logo: "",
+navy: "#0B1F3A",
+brand: "#FF6A00",
+phone: "0709097268",
+pin: "1234",
+ntfyTopic: "cmd-i2893l5vadw90yvo4p",
+telegramToken: "",
+telegramChat: "",
+services: [
+{ name: "Livraison Express", desc: "En moins d'1 heure", extra: 10, icon: "bolt" },
+{ name: "Livraison Standard", desc: "Dans la journée, 1 jour maximum (sauf cas exceptionnels ou jours de vacances)", extra: 0, icon: "clock" },
+{ name: "Course / Achat rapide", desc: "On achète et on vous livre", extra: 5, icon: "bag" }
+],
+zones: [{ name: "Tamesna" }, { name: "Témara" }, { name: "Rabat" }],
+matrix: [[10, 25, 35], [30, 20, 30], [40, 40, 30]],
+sizes: [
+{ name: "Petit colis / enveloppe", desc: "Moins de 2 kg", extra: 0 },
+{ name: "Colis moyen", desc: "2 à 5 kg", extra: 5 },
+{ name: "Gros colis", desc: "Plus de 5 kg", extra: 10 }
+],
+options: []
+};
+</script>
+<header class="bg-navy text-white">
+<div class="max-w-xl mx-auto px-4 py-4 flex items-center gap-3">
+<div id="logo" class="w-11 h-11 rounded-xl bg-brand flex items-center justify-center select-none cursor-pointer shrink-0 overflow-hidden"></div>
+<div>
+<h1 id="hName" class="font-extrabold text-lg leading-tight"></h1>
+<p id="hTag" class="text-xs text-blue-200"></p>
+</div>
+</div>
+<div class="max-w-xl mx-auto px-4 pb-6">
+<p id="hHero" class="text-2xl font-bold leading-snug"></p>
+<p id="hSub" class="text-sm text-blue-200 mt-1"></p>
+</div>
+</header>
+<main class="max-w-xl mx-auto px-4 -mt-3 space-y-4">
+<section class="bg-white rounded-2xl shadow-sm p-4">
+<h2 class="font-bold text-navy mb-3 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-navy text-white text-xs flex items-center justify-center">1</span> Choisissez votre service</h2>
+<div id="services" class="space-y-2"></div>
+</section>
+<section class="bg-white rounded-2xl shadow-sm p-4">
+<h2 class="font-bold text-navy mb-3 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-navy text-white text-xs flex items-center justify-center">2</span> Trajet</h2>
+<p class="text-sm font-medium text-slate-600 mb-2">Expédié de</p>
+<div id="froms" class="grid grid-cols-3 gap-2 mb-4"></div>
+<p class="text-sm font-medium text-slate-600 mb-2">Livré à</p>
+<div id="zones" class="grid grid-cols-3 gap-2"></div>
+</section>
+<section class="bg-white rounded-2xl shadow-sm p-4">
+<h2 class="font-bold text-navy mb-3 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-navy text-white text-xs flex items-center justify-center">3</span> Taille du colis</h2>
+<div id="sizes" class="space-y-2"></div>
+</section>
+<section id="secOpt" class="bg-white rounded-2xl shadow-sm p-4 hidden">
+<h2 class="font-bold text-navy mb-3">Options</h2>
+<div id="opts" class="space-y-2"></div>
+</section>
+<section class="bg-navy rounded-2xl p-5 text-white shadow-lg">
+<p class="text-sm text-blue-200">Prix total</p>
+<p class="text-5xl font-extrabold mt-1"><span id="total">0</span> <span class="text-brand text-3xl">DH</span></p>
+<p id="detail" class="text-xs text-blue-200 mt-2"></p>
+</section>
+<section class="bg-white rounded-2xl shadow-sm p-4">
+<h2 class="font-bold text-navy mb-3 flex items-center gap-2"><span class="w-6 h-6 rounded-full bg-navy text-white text-xs flex items-center justify-center">4</span> Vos informations</h2>
+<div class="space-y-3">
+<label class="block text-sm font-medium">Nom complet
+<input id="nom" type="text" autocomplete="name" placeholder="Ex : Youssef Benali" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand">
+</label>
+<label class="block text-sm font-medium">Numéro de téléphone
+<input id="tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="Ex : 06 12 34 56 78" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand">
+</label>
+<label class="block text-sm font-medium"><span id="lblDepart">Adresse de départ (récupération)</span>
+<input id="depart" type="text" placeholder="Rue, quartier, repère…" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand">
+</label>
+<label class="block text-sm font-medium">Adresse de livraison
+<input id="arrivee" type="text" placeholder="Rue, quartier, repère…" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand">
+</label>
+<label id="boxNote" class="block text-sm font-medium hidden">Que faut-il acheter ?
+<textarea id="note" rows="2" placeholder="Ex : 2 pains, 1 paquet de lait…" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-3 focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand"></textarea>
+</label>
+<p id="err" class="text-sm text-red-600 font-medium hidden"></p>
+</div>
+</section>
+<p class="text-center text-xs text-slate-500 pb-4">Paiement à la livraison · Vous n'avez rien d'autre à faire, nous vous rappelons</p>
+</main>
+<div class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,.08)] z-30">
+<div class="max-w-xl mx-auto px-4 py-3 flex items-center gap-3">
+<div class="shrink-0">
+<p class="text-[11px] text-slate-500 leading-none">Total</p>
+<p class="text-xl font-extrabold text-navy leading-tight"><span id="total2">0</span> DH</p>
+</div>
+<button id="order" class="flex-1 bg-brand hover:bg-brand-dark active:scale-[.98] disabled:opacity-60 text-white font-bold py-3.5 rounded-xl transition"><span id="orderLbl">Commander maintenant</span></button>
+</div>
+</div>
+<div id="done" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-6">
+<div class="bg-white rounded-3xl p-6 text-center max-w-sm w-full">
+<div class="w-16 h-16 mx-auto rounded-full bg-green-100 text-green-600 flex items-center justify-center text-3xl">✓</div>
+<h3 class="font-extrabold text-navy text-xl mt-3">Commande envoyée !</h3>
+<p class="text-sm text-slate-600 mt-1">Nous avons bien reçu votre demande et vous contactons très vite au numéro indiqué.</p>
+<button onclick="closeDone()" class="mt-4 w-full bg-brand text-white font-bold py-3 rounded-xl">OK</button>
+</div>
+</div>
+<div id="adminModal" class="fixed inset-0 bg-black/60 z-50 hidden items-end sm:items-center justify-center">
+<div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto p-5" id="adminBody"></div>
+</div>
+<script>
+const IC = {
+bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+bag: '<path d="M6 7h12l1 13H5zM9 7a3 3 0 0 1 6 0"/>',
+pin: '<path d="M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/>',
+box: '<path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>',
+star: '<path d="m12 3 2.700 5.600 6.300.9-4.600 4.400 1.100 6.200L12 17.100l-5.500 3 1.100-6.200L3 9.500l6.300-.9z"/>'
+};
+const ICN = { bolt: '⚡ Éclair', clock: '🕐 Horloge', bag: '🛍️ Sac', box: '📦 Colis', pin: '📍 Lieu', star: '⭐ Étoile' };
+const svg = (n, c = 'w-6 h-6') => `<svg class="${c}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${IC[n] || IC.box}</svg>`;
+const LOGO = '<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="5.5" cy="17" r="3"/><circle cx="18.5" cy="17" r="3"/><path d="M8.5 17h5l-2-6h4l3 6M9 8h3"/></svg>';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+function load() {
+const d = clone(DEFAULTS);
+try { const s = JSON.parse(localStorage.getItem('lm_cfg2')); if (s && s.services && s.zones && s.sizes && s.matrix) return Object.assign(d, s); } catch (e) {}
+return d;
+}
+let C = load(), A = null;
+let sel = { s: 0, f: 0, z: 0, t: 0, o: [] };
+function theme() {
+const r = document.documentElement.style;
+r.setProperty('--navy', C.navy); r.setProperty('--brand', C.brand);
+$('hName').textContent = C.name; $('hTag').textContent = C.tagline;
+$('hHero').textContent = C.hero; $('hSub').textContent = C.sub;
+document.title = C.name;
+$('logo').innerHTML = C.logo ? `<img src="${esc(C.logo)}" alt="" class="w-full h-full object-contain bg-white">` : LOGO;
+}
+function clamp() {
+sel.s = Math.min(sel.s, C.services.length - 1); sel.f = Math.min(sel.f, C.zones.length - 1);
+sel.z = Math.min(sel.z, C.zones.length - 1); sel.t = Math.min(sel.t, C.sizes.length - 1);
+sel.o = sel.o.filter(i => i < C.options.length);
+}
+const chk = () => '<span class="chk w-5 h-5 rounded-full border-2 border-slate-300 shrink-0"></span>';
+function render() {
+clamp();
+$('services').innerHTML = C.services.map((s, i) => `
+<button data-k="s" data-i="${i}" class="opt ${sel.s === i ? 'sel' : ''} w-full flex items-center gap-3 text-left border-2 border-slate-200 rounded-xl p-3">
+<span class="w-11 h-11 rounded-xl bg-navy text-white flex items-center justify-center shrink-0">${svg(s.icon)}</span>
+<span class="flex-1"><span class="block font-semibold">${esc(s.name)}</span><span class="block text-xs text-slate-500">${esc(s.desc)}${s.extra ? ' · +' + s.extra + ' DH' : ''}</span></span>
+${chk()}
+</button>`).join('');
+$('froms').innerHTML = C.zones.map((z, i) => `
+<button data-k="f" data-i="${i}" class="opt ${sel.f === i ? 'sel' : ''} border-2 border-slate-200 rounded-xl p-3 text-center">
+<span class="text-navy flex justify-center">${svg('pin')}</span>
+<span class="block font-semibold text-sm mt-1">${esc(z.name)}</span>
+</button>`).join('');
+$('zones').innerHTML = C.zones.map((z, i) => `
+<button data-k="z" data-i="${i}" class="opt ${sel.z === i ? 'sel' : ''} border-2 border-slate-200 rounded-xl p-3 text-center">
+<span class="text-navy flex justify-center">${svg('pin')}</span>
+<span class="block font-semibold text-sm mt-1">${esc(z.name)}</span>
+<span class="block text-brand font-bold text-sm">${C.matrix[sel.f][i]} DH</span>
+</button>`).join('');
+$('sizes').innerHTML = C.sizes.map((t, i) => `
+<button data-k="t" data-i="${i}" class="opt ${sel.t === i ? 'sel' : ''} w-full flex items-center gap-3 text-left border-2 border-slate-200 rounded-xl p-3">
+<span class="w-11 h-11 rounded-xl bg-slate-100 text-navy flex items-center justify-center shrink-0">${svg('box')}</span>
+<span class="flex-1"><span class="block font-semibold">${esc(t.name)}</span><span class="block text-xs text-slate-500">${esc(t.desc)}</span></span>
+<span class="font-bold text-sm ${t.extra ? 'text-brand' : 'text-slate-400'}">+${t.extra} DH</span>
+${chk()}
+</button>`).join('');
+$('secOpt').classList.toggle('hidden', !C.options.length);
+$('opts').innerHTML = C.options.map((o, i) => `
+<button data-k="o" data-i="${i}" class="opt ${sel.o.includes(i) ? 'sel' : ''} w-full flex items-center gap-3 text-left border-2 border-slate-200 rounded-xl p-3">
+<span class="flex-1 font-semibold">${esc(o.name)}</span><span class="font-bold text-sm text-brand">+${o.price} DH</span>${chk()}
+</button>`).join('');
+update();
+}
+const optSum = () => sel.o.reduce((a, i) => a + +C.options[i].price, 0);
+const total = () => +C.matrix[sel.f][sel.z] + +C.sizes[sel.t].extra + +C.services[sel.s].extra + optSum();
+function update() {
+const t = total(), f = C.zones[sel.f], z = C.zones[sel.z], s = C.services[sel.s], k = C.sizes[sel.t];
+$('total').textContent = t; $('total2').textContent = t;
+$('detail').textContent = `${f.name} → ${z.name} ${C.matrix[sel.f][sel.z]} DH + colis ${k.extra} DH` + (s.extra ? ` + service ${s.extra} DH` : '') + (optSum() ? ` + options ${optSum()} DH` : '');
+const course = /course|achat/i.test(s.name);
+$('boxNote').classList.toggle('hidden', !course);
+$('lblDepart').textContent = course ? "Lieu d'achat / départ (magasin, adresse)" : 'Adresse de départ (récupération)';
+}
+document.addEventListener('click', e => {
+const b = e.target.closest('[data-k]'); if (!b || b.closest('#adminModal')) return;
+const k = b.dataset.k, i = +b.dataset.i;
+if (k === 'o') { const x = sel.o.indexOf(i); x < 0 ? sel.o.push(i) : sel.o.splice(x, 1); } else sel[k] = i;
+render();
+});
+function waNumber(p) { let d = String(p).replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '212' + d.slice(1); return d; }
+const waUrl = t => `https://wa.me/${waNumber(C.phone)}?text=${encodeURIComponent(t)}`;
+const hasChannel = () => !!(C.ntfyTopic || (C.telegramToken && C.telegramChat));
+const val = id => $(id).value.trim();
+function buildMsg() {
+const s = C.services[sel.s], f = C.zones[sel.f], z = C.zones[sel.z], k = C.sizes[sel.t];
+const L = ['🛵 NOUVELLE COMMANDE', '', `📦 Service : ${s.name}`, `🚏 Expédié de : ${f.name}`, `📍 Livré à : ${z.name}`, `⚖️ Colis : ${k.name} (${k.desc})`];
+if (sel.o.length) L.push(`➕ Options : ${sel.o.map(i => C.options[i].name).join(', ')}`);
+L.push(`💰 Prix total : ${total()} DH`, '', `👤 Nom : ${val('nom')}`, `📞 Téléphone : ${val('tel')}`, `🏁 Départ : ${val('depart')}`, `🏠 Livraison : ${val('arrivee')}`);
+if (!$('boxNote').classList.contains('hidden') && val('note')) L.push(`🛒 À acheter : ${val('note')}`);
+return L.join('\n');
+}
+async function sendOrder(text) {
+const jobs = [];
+if (C.telegramToken && C.telegramChat)
+jobs.push(fetch(`https://api.telegram.org/bot${C.telegramToken.trim()}/sendMessage?` + new URLSearchParams({ chat_id: C.telegramChat.trim(), text })).then(r => { if (!r.ok) throw 0; }));
+if (C.ntfyTopic)
+jobs.push(fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: C.ntfyTopic.trim(), title: 'Nouvelle commande', message: text, priority: 4, tags: ['motor_scooter'] }) }).then(r => { if (!r.ok) throw 0; }));
+const r = await Promise.allSettled(jobs);
+return r.some(x => x.status === 'fulfilled');
+}
+$('order').addEventListener('click', async () => {
+const err = $('err');
+const show = h => { err.innerHTML = h; err.classList.remove('hidden'); err.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+if (!val('nom') || !val('tel') || !val('depart') || !val('arrivee')) return show('Merci de remplir tous les champs avant de commander.');
+if (val('tel').replace(/\D/g, '').length < 9) return show('Votre numéro de téléphone semble incomplet.');
+err.classList.add('hidden');
+const text = buildMsg();
+if (!hasChannel()) { window.open(waUrl(text), '_blank'); return; }
+const b = $('order'), l = $('orderLbl');
+b.disabled = true; l.textContent = 'Envoi en cours…';
+const ok = await sendOrder(text);
+b.disabled = false; l.textContent = 'Commander maintenant';
+if (ok) { $('done').classList.remove('hidden'); $('done').classList.add('flex'); }
+else show(`⚠️ Envoi impossible. Vérifiez votre connexion et réessayez, ou <a class="underline font-bold" target="_blank" href="${waUrl(text)}">envoyez-nous la commande sur WhatsApp</a>.`);
+});
+function closeDone() {
+$('done').classList.add('hidden'); $('done').classList.remove('flex');
+['nom', 'tel', 'depart', 'arrivee', 'note'].forEach(i => $(i).value = '');
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+let taps = 0, tapTimer;
+$('logo').addEventListener('click', () => { taps++; clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500); if (taps >= 5) { taps = 0; openAdmin(); } });
+if (location.hash === '#admin') openAdmin();
+window.addEventListener('hashchange', () => { if (location.hash === '#admin') openAdmin(); });
+function showModal(h) { $('adminBody').innerHTML = h; $('adminModal').classList.remove('hidden'); $('adminModal').classList.add('flex'); }
+function closeAdmin() { $('adminModal').classList.add('hidden'); $('adminModal').classList.remove('flex'); if (location.hash === '#admin') history.replaceState(null, '', location.pathname); }
+function openAdmin() {
+showModal(`
+<h3 class="font-bold text-navy text-lg mb-1">🔒 Espace administrateur</h3>
+<p class="text-sm text-slate-500 mb-3">Entrez votre code PIN.</p>
+<input id="pinIn" type="password" inputmode="numeric" placeholder="Code PIN" class="w-full rounded-xl border border-slate-300 px-3 py-3 focus:outline-none focus:ring-2 focus:ring-brand">
+<p id="pinErr" class="text-sm text-red-600 hidden mt-2">Code incorrect.</p>
+<div class="flex gap-2 mt-4">
+<button onclick="closeAdmin()" class="flex-1 py-3 rounded-xl bg-slate-100 font-semibold">Annuler</button>
+<button onclick="checkPin()" class="flex-1 py-3 rounded-xl bg-brand text-white font-bold">Entrer</button>
+</div>`);
+setTimeout(() => $('pinIn') && $('pinIn').focus(), 50);
+}
+function checkPin() { if ($('pinIn').value === String(C.pin)) { A = clone(C); panel(); } else $('pinErr').classList.remove('hidden'); }
+const IF = 'w-full rounded-lg border border-slate-300 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand';
+const inp = (p, v, t = 'text', c = '', ph = '') => `<input data-f="${p}" type="${t}" value="${esc(v)}" placeholder="${esc(ph)}" class="${IF} ${c}">`;
+const sec = t => `<p class="font-bold text-navy mt-5 mb-2 pb-1 border-b border-slate-200">${t}</p>`;
+const del = (fn, i) => `<button onclick="${fn}(${i})" class="shrink-0 w-9 h-9 rounded-lg bg-red-50 text-red-600 font-bold">✕</button>`;
+const addBtn = (fn, t) => `<button onclick="${fn}()" class="w-full py-2 rounded-lg border-2 border-dashed border-slate-300 text-sm font-semibold text-slate-600">${t}</button>`;
+const box = h => `<div class="bg-slate-50 rounded-xl p-2 mb-2 space-y-2">${h}</div>`;
+function setPath(o, p, v) { const k = p.split('.'); let r = o; for (let i = 0; i < k.length - 1; i++) r = r[k[i]]; r[k[k.length - 1]] = v; }
+function sync() {
+document.querySelectorAll('#adminBody [data-f]').forEach(el => setPath(A, el.dataset.f, el.type === 'number' ? Math.max(0, parseFloat(el.value) || 0) : el.value));
+if (!String(A.pin).trim()) A.pin = C.pin;
+}
+function panel() {
+const st = $('adminBody').scrollTop;
+showModal(`
+<div class="flex items-center justify-between"><h3 class="font-bold text-navy text-lg">⚙️ Administration</h3><button onclick="closeAdmin()" class="text-2xl leading-none px-2">×</button></div>
+${sec('🎨 Apparence')}
+<div class="space-y-2">
+${inp('name', A.name, 'text', '', 'Nom du site')}
+${inp('tagline', A.tagline, 'text', '', 'Sous-titre (villes…)')}
+${inp('hero', A.hero, 'text', '', 'Grande phrase d\'accueil')}
+${inp('sub', A.sub, 'text', '', 'Petit texte d\'accueil')}
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-xl bg-brand flex items-center justify-center overflow-hidden shrink-0">${A.logo ? `<img src="${esc(A.logo)}" class="w-full h-full object-contain bg-white">` : LOGO}</div>
+<label class="flex-1 text-xs text-slate-600">Logo (image)<input type="file" accept="image/*" onchange="logoUp(this)" class="block w-full text-xs mt-1"></label>
+${A.logo ? '<button onclick="sync();A.logo=\'\';panel()" class="text-xs text-red-6
